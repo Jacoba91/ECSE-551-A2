@@ -45,20 +45,22 @@ and Vision Transformers for Image Classification}
 
 \begin{abstract}
 This work investigates deep learning approaches to image
-classification using the RIVAL10 dataset, comprising 21,098
-labeled images and 5,286 test images across ten object
-categories. A Convolutional 
-Neural Network (CNN) and a Vision Transformer (ViT) are designed and 
-trained from scratch, with systematic experimentation conducted to 
-evaluate architectural choices, hyperparameters, and generalization 
-performance. The models are compared through classification accuracy, 
-per-class performance, prediction agreement, and object and background 
-perturbation experiments to assess their reliance on relevant visual 
-features. The CNN and ViT achieve test accuracies of [XX]\% and 
-[XX]\%, respectively, with [KEY COMPARATIVE FINDING AND EXPLANATION]. 
-Additionally, a linear classifier trained on frozen DINOv3 features
-achieves 99.34\% validation accuracy. These results highlight
-[KEY FINDING REGARDING ARCHITECTURAL TRADE-OFFS AND TRANSFER LEARNING].
+classification on RIVAL10, comprising 21,098 labeled images and
+5,286 test images across ten classes. A convolutional neural
+network (CNN) and a vision transformer (ViT) are trained from
+scratch and compared using accuracy, per-class errors, prediction
+agreement, and object and background perturbations. The best CNN
+and ViT reach 93.65\% and 69.49\% validation accuracy, respectively.
+Based on validation performance, we submitted only CNN models
+for Task 1. The CNN submission with the highest private Kaggle score
+earns 0.93943 public and 0.94190 private. The CNN's validation
+advantage is consistent
+with the value of convolutional locality and weight sharing under
+the training budgets studied. A linear classifier trained on frozen
+DINOv3 features achieves 99.34\% validation accuracy and Task 2
+Kaggle scores of 0.99369 public and 0.99405 private, showing that
+pretrained features support strong classification with a single
+trainable layer.
 \end{abstract}
 
 % ==================================================
