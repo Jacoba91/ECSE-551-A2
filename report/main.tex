@@ -92,13 +92,15 @@ A frozen, pre-trained DINOv3 Vision Transformer backbone is
 employed as a feature extractor alongside a trainable linear 
 classification head.
 
-The experimental results demonstrate that the CNN substantially 
-outperforms the ViT when trained from scratch, achieving 
-accuracies of [XX]\% and [XX]\%, respectively. This observation 
-is consistent with the stronger spatial inductive biases of 
-CNNs, which are particularly advantageous when training data 
-is limited. The DINOv3-based linear probe achieves 99.34\%
-accuracy on the held-out validation split.
+On the held-out validation split, the best CNN and ViT trained
+from scratch achieved 93.65\% and 69.49\% accuracy, respectively.
+The CNN's advantage is consistent with the value of locality and
+weight sharing. The CNN trained for 40 epochs and the ViT for 20.
+Their best validation accuracies occurred at epochs 36 and 19,
+respectively. This difference in training duration limits how much
+of the gap can be attributed to architecture alone.
+The DINOv3-based linear probe achieved 99.34\% accuracy on the same
+validation split.
 
 
 % ==================================================
