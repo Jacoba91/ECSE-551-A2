@@ -9,6 +9,8 @@
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{multirow}
+\usepackage{float}
+\usepackage{placeins}
 \usepackage{hyperref}
 
 \begin{document}
@@ -54,7 +56,8 @@ per-class performance, prediction agreement, and object and background
 perturbation experiments to assess their reliance on relevant visual 
 features. The CNN and ViT achieve test accuracies of [XX]\% and 
 [XX]\%, respectively, with [KEY COMPARATIVE FINDING AND EXPLANATION]. 
-Additionally, a transfer learning approach employing a frozen, pre-trained DINOv3 Vision Transformer backbone and a trainable linear classification head achieves an accuracy of [XX]\%. These results highlight 
+Additionally, a linear classifier trained on frozen DINOv3 features
+achieves 99.34\% validation accuracy. These results highlight
 [KEY FINDING REGARDING ARCHITECTURAL TRADE-OFFS AND TRANSFER LEARNING].
 \end{abstract}
 
@@ -92,10 +95,8 @@ outperforms the ViT when trained from scratch, achieving
 accuracies of [XX]\% and [XX]\%, respectively. This observation 
 is consistent with the stronger spatial inductive biases of 
 CNNs, which are particularly advantageous when training data 
-is limited. The DINOv3-based model considerably outperforms 
-both architectures, achieving an accuracy of [XX]\%, 
-highlighting the effectiveness of visual representations learned 
-through large-scale self-supervised pre-training.
+is limited. The DINOv3-based linear probe achieves 99.34\%
+accuracy on the held-out validation split.
 
 
 % ==================================================
@@ -502,7 +503,7 @@ regularization throughout the architecture.
 \subsubsection{DINOv3 Backbone}
 
 For Task 2, a transfer learning approach was adopted
-using the pre-trained DINOv3 ViT-S/16 architecture, developed by Meta AI.
+using the pre-trained DINOv3 ViT-S/16 architecture~\cite{dinov3}.
 DINOv3 is a vision foundation model that leverages
 large-scale self-supervised learning to obtain
 general-purpose visual representations that can be
@@ -573,6 +574,11 @@ The same dataset partitions and augmentation strategy
 described in Section~\ref{sec:datasets} are retained,
 with normalization statistics corresponding to the
 pre-trained DINOv3 checkpoint.
+
+We compared constant learning rates of $10^{-3}$ and
+$7.5\times10^{-4}$, using a batch size of 32 and AdamW weight decay
+of $10^{-4}$ in both runs. We selected each run's checkpoint by
+validation accuracy, with lower validation loss breaking ties.
 
 Partial fine-tuning of the final transformer encoder
 blocks, as well as full fine-tuning of the backbone,
@@ -679,6 +685,43 @@ performance without requiring fine-tuning of the backbone.
 
 \subsection{Task 2 Results}
 
+Table~\ref{tab:dinov3-results} compares the selected checkpoints
+on the 2,111-image validation split. Each run completed 10 epochs,
+and both peaked at 99.34\% validation accuracy.
+
+\begin{table}[H]
+    \centering
+    \caption{DINOv3 Validation Results at the Selected Epochs}
+    \label{tab:dinov3-results}
+    \begin{tabular}{lccc}
+        \toprule
+        Learning rate & Best epoch & Accuracy & Loss \\
+        \midrule
+        $10^{-3}$ & 5 & 99.34\% & 0.02585 \\
+        $7.5\times10^{-4}$ & 8 & 99.34\% & 0.02466 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Fig.~\ref{fig:dinov3-validation} shows both full training runs.
+The baseline's lowest validation loss occurred at epoch 8, but
+its validation accuracy was higher at epoch 5, so we retained
+epoch 5. At their selected epochs, the two runs tied on accuracy
+and the lower-rate run had lower validation loss. We therefore
+used its epoch-8 checkpoint to generate the Kaggle test predictions.
+The resulting predictions
+earned a Kaggle public submission score of 0.99369 for Task 2.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{dinov3_validation_loss.pdf}
+    \caption{DINOv3 validation accuracy and loss over all 10 epochs.
+    Circles outline the checkpoints selected by validation accuracy,
+    with validation loss breaking ties.}
+    \label{fig:dinov3-validation}
+\end{figure}
+
+\FloatBarrier
 
 % ==================================================
 % VI. DISCUSSION AND CONCLUSION
@@ -689,9 +732,52 @@ performance without requiring fine-tuning of the backbone.
 
 \subsection{Key Findings}
 
+In Task 1, the initial CNN experiments were more promising than
+the initial ViT experiments, so we concentrated further tuning on
+the CNN. The three-block convolutional model (CNN2) scored
+0.82965 on the public leaderboard. The four-block residual model
+(CNN3) reached 0.94384. It widened the final feature stage from
+128 to 256 channels and combined global average and max pooling
+before a two-layer classifier. These changes gave the classifier
+a richer feature representation, though we did not isolate their
+individual effects. A subsequent 40-epoch run of the residual
+model with higher weight decay scored 0.93943. That comparison
+changed training duration and regularization together.
+
+In Task 2, the DINOv3 linear probe scored 0.99369 on its public
+leaderboard, about 5.0 percentage points above the best Task 1
+submission. A single trainable linear layer could map features
+from the frozen, pretrained backbone to the ten RIVAL10 classes.
+This result demonstrates the effectiveness of transfer learning
+in this setting. Both learning rates reached the same validation
+accuracy, and the lower rate reached it later and won on the
+validation-loss tiebreaker.
+
 \subsection{Limitations}
 
+GPU time limited the number and duration of runs. The ViT
+baseline used $16\times16$ patches and a learning rate of
+$3\times10^{-4}$. One variant raised the learning rate to
+$10^{-3}$ and another increased the patch size to $32\times32$.
+We did not test the larger patches and higher learning rate
+together. For $224\times224$ inputs, the larger patches reduce
+the token count from 197 to 50, lowering attention cost at
+the expense of spatial detail. We used AdamW throughout.
+The DINOv3 learning-rate comparison used one seed and one
+validation split, and only the lower-rate run has a recorded
+Kaggle score.
+
 \subsection{Future Directions}
+
+With more compute, we would compare learning-rate and patch-size
+combinations across several seeds and report both accuracy and
+training time. A controlled comparison of AdamW and momentum SGD
+for the CNN could test whether optimizer choice matters once
+training budgets are matched. For Task 2, repeating the linear
+probe runs across seeds would help establish whether the small
+validation-loss difference is consistent. Selectively fine-tuning
+the final DINOv3 block could then test whether adapting the
+features improves on the frozen probe.
 
 
 % ==================================================
@@ -739,5 +825,11 @@ and all experimental results were carefully analyzed
 and understood by its members. OpenAI GPT was also used
 to assist with the preparation, refinement, and
 LateX formatting of this report.
+
+\begin{thebibliography}{1}
+    \bibitem{dinov3}
+    O. Sim\'eoni \emph{et al.}, \textquotedblleft DINOv3,\textquotedblright\
+    arXiv:2508.10104, 2025.
+\end{thebibliography}
 
 \end{document}
