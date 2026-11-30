@@ -520,12 +520,11 @@ The backbone contains approximately 21 million parameters
 and processes images using non-overlapping $16 \times 16$
 patches with an embedding dimension of 384.
 
-Rather than fine-tuning the pre-trained architecture,
-all backbone parameters were frozen, and the model was
-used exclusively as a feature extractor. This approach,
-known as linear probing, substantially reduces training
-cost and the risk of overfitting while preserving the
-visual representations learned during pre-training.
+We froze all backbone parameters and used the model as
+a feature extractor. In this approach, known as linear
+probing, the backbone runs a forward pass for each image,
+and only the classifier requires gradient computation and
+parameter updates.
 
 \subsubsection{Linear Classification Head and Training}
 
@@ -580,9 +579,10 @@ with normalization statistics corresponding to the
 pre-trained DINOv3 checkpoint.
 
 We compared constant learning rates of $10^{-3}$ and
-$7.5\times10^{-4}$, using a batch size of 32 and AdamW weight decay
-of $10^{-4}$ in both runs. We selected each run's checkpoint by
-validation accuracy, with lower validation loss breaking ties.
+$7.5\times10^{-4}$. Both runs completed 10 epochs with a batch
+size of 32 and AdamW weight decay of $10^{-4}$. We selected each
+run's checkpoint by validation accuracy, with lower validation
+loss breaking ties.
 
 Partial fine-tuning of the final transformer encoder
 blocks, as well as full fine-tuning of the backbone,
